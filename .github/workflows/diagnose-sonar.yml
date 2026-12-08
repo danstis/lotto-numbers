@@ -1,0 +1,22 @@
+name: Sonar token diagnostic
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check SonarCloud token status codes only
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          set +e
+          code_list=$(curl -s -o /dev/null -w "%{http_code}" -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/api/v2/authorizations/organizations")
+          echo "authorizations/organizations: ${code_list}"
+          code_me=$(curl -s -o /dev/null -w "%{http_code}" -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/api/v2/users/current")
+          echo "users/current: ${code_me}"
+          code_proj=$(curl -s -o /dev/null -w "%{http_code}" -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/api/v2/projects/search?organization=danstis")
+          echo "projects/search: ${code_proj}"
+          code_jres=$(curl -s -o /dev/null -w "%{http_code}" -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/analysis/jres?os=linux&arch=x86_64")
+          echo "analysis/jres: ${code_jres}"
