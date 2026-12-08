@@ -89,6 +89,20 @@ jobs:
         run: |
           GOTOOLCHAIN=go1.26.4+auto go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
+  sonar-diag:
+    name: Sonar token diagnostic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check SonarCloud token status codes only
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          set +e
+          for u in "api/v2/users/current" "api/v2/authorizations/organizations" "api/v2/projects/search?organization=danstis" "analysis/jres?os=linux&arch=x86_64"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/$u")
+            echo "DIAG $u -> $code"
+          done
+
   scan:
     name: SonarCloud Scan
     runs-on: ubuntu-latest
