@@ -98,10 +98,14 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           set +e
-          for u in "api/v2/users/current" "api/v2/projects/search?organization=danstis"; do
-            body=$(curl -s -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/$u" | head -c 300)
-            echo "DIAGMSG $u :: $body"
-          done
+          u="api/v2/users/current"
+          echo "DIAG basic-sonar: $(curl -s -o /dev/null -w "%{http_code}" -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/$u")"
+          echo "DIAG bearer: $(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $SONAR_TOKEN" "https://api.sonarcloud.io/$u")"
+          echo "DIAG basic-token-only: $(curl -s -o /dev/null -w "%{http_code}" -u "$SONAR_TOKEN:" "https://api.sonarcloud.io/$u")"
+          j="analysis/jres?os=linux&arch=x86_64"
+          echo "DIAG jres-bearer: $(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $SONAR_TOKEN" "https://api.sonarcloud.io/$j")"
+          echo "DIAG jres-basic: $(curl -s -o /dev/null -w "%{http_code}" -u "sonar:$SONAR_TOKEN" "https://api.sonarcloud.io/$j")"
+          echo "DIAG jres-body: $(curl -s -H "Authorization: Bearer $SONAR_TOKEN" "https://api.sonarcloud.io/$j" | head -c 200)"
 
   scan:
     name: SonarCloud Scan
